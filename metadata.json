@@ -1,0 +1,6 @@
+{
+  "name": "InteractUp — National Youth Leadership & Innovation Network",
+  "description": "InteractUp is a registered national-level NGO empowering students, colleges, brands, and aspiring entrepreneurs across India through leadership programs, national competitions, campus chapters, and international youth summits.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
