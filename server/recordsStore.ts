@@ -1,5 +1,6 @@
 import crypto from 'crypto';
 import fs from 'fs/promises';
+import os from 'os';
 import path from 'path';
 import type { MailLogEntry, RecordStatus, ServiceRecord } from '../src/types/records.ts';
 
@@ -8,7 +9,11 @@ interface PersistedDatabase {
   records: ServiceRecord[];
 }
 
-const DATA_DIR = path.resolve(process.cwd(), 'data');
+const DATA_DIR = process.env.RECORDS_DATA_DIR?.trim()
+  ? path.resolve(process.env.RECORDS_DATA_DIR.trim())
+  : process.env.VERCEL
+  ? path.join(os.tmpdir(), 'interactup-data')
+  : path.resolve(process.cwd(), 'data');
 const DB_FILE = path.join(DATA_DIR, 'service-records.json');
 
 // Session signing key uses env override or an ephemeral 32-byte key per process
