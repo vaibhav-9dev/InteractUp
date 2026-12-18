@@ -91,11 +91,20 @@ export function PartnershipBuilder({ onSubmitBlueprint }: PartnershipBuilderProp
           configSummary: currentConfigSummary,
         }),
       });
-      const payload = (await res.json()) as AiBriefResult & { error?: string };
-      if (!res.ok) {
-        throw new Error(payload.error || 'Could not generate custom brief.');
+      const raw = await res.text();
+      let payload: Partial<AiBriefResult> & { error?: string } = {};
+      try {
+        payload = JSON.parse(raw) as Partial<AiBriefResult> & { error?: string };
+      } catch {
+        // Non-JSON response (for example HTTP 404 or 504)
       }
-      setAiBrief(payload);
+      if (!res.ok) {
+        throw new Error(
+          payload.error ||
+            `Could not reach AI Proposal Advisor (HTTP ${res.status}).`
+        );
+      }
+      setAiBrief(payload as AiBriefResult);
     } catch (err) {
       setBriefError(
         err instanceof Error ? err.message : 'Unable to reach AI Proposal Advisor right now.'

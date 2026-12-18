@@ -1,6 +1,6 @@
 {
   "rewrites": [
-    { "source": "/api/(.*)", "destination": "/api/index" },
+    { "source": "/api/(.*)", "destination": "/api/index.mjs?__vpath=$1" },
     { "source": "/records", "destination": "/records.html" },
     { "source": "/records/", "destination": "/records.html" }
   ]

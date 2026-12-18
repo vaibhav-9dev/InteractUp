@@ -166,11 +166,20 @@ export function ConnectCircleArena({ onJoinCircle }: ConnectCircleArenaProps) {
           notes: trimmed,
         }),
       });
-      const payload = (await res.json()) as CoachEvaluation & { error?: string };
-      if (!res.ok) {
-        throw new Error(payload.error || 'Could not analyze your speaking outline.');
+      const raw = await res.text();
+      let payload: Partial<CoachEvaluation> & { error?: string } = {};
+      try {
+        payload = JSON.parse(raw) as Partial<CoachEvaluation> & { error?: string };
+      } catch {
+        // Non-JSON response (for example HTTP 404 or 504)
       }
-      setEvaluation(payload);
+      if (!res.ok) {
+        throw new Error(
+          payload.error ||
+            `Could not reach AI Speaking Coach (HTTP ${res.status}).`
+        );
+      }
+      setEvaluation(payload as CoachEvaluation);
     } catch (err) {
       setCoachError(
         err instanceof Error ? err.message : 'Unable to reach AI Coach right now.'
