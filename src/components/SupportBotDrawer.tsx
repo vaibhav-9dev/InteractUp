@@ -178,9 +178,19 @@ export function SupportBotDrawer({
       });
 
       if (!response.ok) {
-        const errPayload = (await response.json().catch(() => ({}))) as { error?: string };
+        const rawErr = await response.text().catch(() => '');
+        let serverError = '';
+        try {
+          const parsed = JSON.parse(rawErr) as { error?: string };
+          serverError = parsed.error || '';
+        } catch {
+          // Non-JSON response body (for example 404 or 504 gateway response)
+        }
         throw new Error(
-          errPayload.error || 'Unable to connect to the InteractUp AI Guide right now.'
+          serverError ||
+            (response.status === 404
+              ? 'AI Guide API route (/api/assistant/chat) was not found (HTTP 404).'
+              : `InteractUp AI Guide returned HTTP ${response.status}. Check /api/health and GEMINI_API_KEY in Environment Variables.`)
         );
       }
 

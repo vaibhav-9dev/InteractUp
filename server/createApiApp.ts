@@ -104,6 +104,16 @@ export function createApiApp() {
     jsonParser(req, res, next);
   });
 
+  // Health diagnostic endpoint (no secrets exposed)
+  app.get('/api/health', (_req: Request, res: Response) => {
+    res.json({
+      ok: true,
+      runtime: process.env.VERCEL ? 'vercel' : 'node',
+      geminiConfigured: Boolean(getGeminiClient()),
+      mailConfigured: getMailServiceHealth().configured,
+    });
+  });
+
   // 1. Streaming Support & Navigator Bot endpoint
   app.post('/api/assistant/chat', async (req: Request, res: Response) => {
     const ai = getGeminiClient();
@@ -162,10 +172,9 @@ export function createApiApp() {
 
     try {
       const stream = await ai.interactions.create({
-        model: 'gemini-4-hydrogen',
+        model: 'gemini-3.5-flash-lite',
         input: inputSteps,
         system_instruction: `${INTERACTUP_KNOWLEDGE_PROMPT}\n\nCurrent visitor perspective: ${audience}. Tailor examples and recommended actions accordingly.`,
-        generation_config: { thinking_level: 'low' },
         stream: true,
         store: false,
       });
@@ -217,11 +226,10 @@ export function createApiApp() {
 
     try {
       const interaction = await ai.interactions.create({
-        model: 'gemini-4-hydrogen',
+        model: 'gemini-3.5-flash-lite',
         input: `Prompt (${track}): "${promptTitle}"\nChosen Speaking Framework: ${framework}\nParticipant Draft:\n"""\n${notes}\n"""\n\nEvaluate this draft as a supportive, sharp InteractUp Connect Circle Senior Moderator.`,
         system_instruction:
           'You are a Senior Moderator at InteractUp Connect Circles. Give concise, encouraging, high-signal public speaking and case-pitch coaching strictly grounded in the participant draft and chosen framework.',
-        generation_config: { thinking_level: 'low' },
         store: false,
         response_format: {
           type: 'text',
@@ -295,11 +303,10 @@ export function createApiApp() {
 
     try {
       const interaction = await ai.interactions.create({
-        model: 'gemini-4-hydrogen',
+        model: 'gemini-3.5-flash-lite',
         input: `Organization: ${orgName}\nType: ${mode === 'brand' ? 'Corporate / Brand Partner' : 'College / University'}\nSelected Configuration: ${configSummary}\n\nGenerate a practical, tailored InteractUp collaboration brief.`,
         system_instruction:
           'You are the Partnerships Director at InteractUp (registered national youth NGO in India). Produce a realistic, concrete, jargon-free execution brief tailored to the organization and configuration.',
-        generation_config: { thinking_level: 'low' },
         store: false,
         response_format: {
           type: 'text',
